@@ -25,6 +25,7 @@ import { toast } from 'react-hot-toast'
 import type { GameResultInsert } from '@/types/database'
 import GameInputWizard from '@/components/forms/GameInputWizard'
 import { getLatestAllowedWednesday, isAllowedGameDate } from '@/utils/gameDate'
+import { AdminSignIn, useAdminAccess } from '@/components/AdminAccess'
 
 interface GameData {
   date: string
@@ -45,6 +46,7 @@ interface Participant {
 }
 
 const ManualInputPage = () => {
+  const { loading: adminLoading, isAdmin } = useAdminAccess()
   const [inputMode, setInputMode] = useState<'wizard' | 'manual'>('wizard')
   
   const { register, control, handleSubmit, watch, reset, formState: { errors } } = useForm<GameData>({
@@ -100,6 +102,7 @@ const ManualInputPage = () => {
       }>
     }>
   }) => {
+    if (!isAdmin) { toast.error('관리자 로그인 후 입력할 수 있습니다.'); return }
     if (!isAllowedGameDate(gameData.date)) {
       toast.error('게임 날짜는 오늘까지의 수요일만 선택할 수 있습니다.')
       return
@@ -250,6 +253,7 @@ const ManualInputPage = () => {
   }
 
   const onSubmit = async (data: GameData) => {
+    if (!isAdmin) { toast.error('관리자 로그인 후 입력할 수 있습니다.'); return }
     if (!isAllowedGameDate(data.date)) {
       toast.error('게임 날짜는 오늘까지의 수요일만 선택할 수 있습니다.')
       return
@@ -416,7 +420,10 @@ const ManualInputPage = () => {
         )}
       </div>
 
-      {inputMode === 'wizard' ? (
+      <AdminSignIn />
+      {adminLoading ? <p className="text-sm text-gray-500">관리자 권한 확인 중…</p> : !isAdmin ? (
+        <p className="text-sm text-gray-600">게임 쓰기는 관리자에게만 허용됩니다. 기존 기록과 통계는 계속 공개됩니다.</p>
+      ) : inputMode === 'wizard' ? (
         <GameInputWizard 
           onParticipantsConfirmed={handleParticipantsConfirmed}
           onGameResultsSubmit={handleGameResultsSubmit}
