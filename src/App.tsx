@@ -15,6 +15,7 @@ import NotFoundPage from './pages/NotFoundPage';
 
 // Layout
 import Layout from './components/Layout';
+import { AdminAccessProvider } from './components/AdminAccess';
 
 // React Query 클라이언트 설정
 const queryClient = new QueryClient({
@@ -96,7 +97,7 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <AppContent />
+        <AdminAccessProvider><AppContent /></AdminAccessProvider>
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
       </QueryClientProvider>
     </ErrorBoundary>
